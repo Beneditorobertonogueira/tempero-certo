@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#120c04" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tempero Certo" />
+  <meta name="application-name" content="Tempero Certo" />
+  <meta name="description" content="Receitas deliciosas e delivery de ingredientes frescos." />
+  <link rel="manifest" href="manifest.json" />
+  <title>Tempero Certo — Receitas Brasileiras</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Nunito:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg:       #120c04;
+      --bg2:      #1c1208;
+      --surface:  #221609;
+      --surface2: #2c1e0d;
+      --border:   #3a2810;
+      --border2:  #4a3418;
+      --accent:   #f59e0b;
+      --accent2:  #ef4444;
+      --green:    #22c55e;
+      --text:     #fef3c7;
+      --muted:    #92662a;
+      --muted2:   #b8945a;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; overscroll-behavior: none; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100%;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(245,158,11,.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 85%, rgba(239,68,68,.04) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
+
+    #app {
+      display: flex; flex-direction: column;
+      height: 100%; max-width: 430px;
+      margin: 0 auto; position: relative;
+      padding-top: var(--safe-top); z-index: 1;
+    }
+
+    /* ══ SCREENS ══ */
+    .screen { display: none; flex-direction: column; flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .screen.active { display: flex; animation: fadeUp .28s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ══ STATUS BAR ══ */
+    .status-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 20px 4px; font-size: 11px; color: var(--muted2); flex-shrink: 0;
+    }
+
+    /* ══ TOP NAV ══ */
+    .topnav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 18px 10px; flex-shrink: 0;
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 800; font-size: 19px; color: var(--accent); letter-spacing: -.3px;
+    }
+    .back-btn {
+      color: var(--muted2); font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; gap: 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .back-btn:active { color: var(--accent); }
+
+    /* ══════════════════════════════════════
+       TELA HOME — 2 botões grandes
+    ══════════════════════════════════════ */
+    #screen-home {
+      justify-content: space-between;
+    }
+
+    .home-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      gap: 20px;
+    }
+
+    /* Saudação do app */
+    .home-greeting {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .home-greeting .subtitle {
+      font-size: 12px; color: var(--muted2); letter-spacing: .5px;
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .home-greeting h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 800;
+      color: var(--text); line-height: 1.15;
+    }
+    .home-greeting h1 span { color: var(--accent); }
+    .home-greeting p {
+      font-size: 13px; color: var(--muted2);
+      margin-top: 6px; line-height: 1.5;
+    }
+
+    /* ══ BOTÕES PRINCIPAIS ══ */
+    .main-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    /* Botão de Delivery — SOS disfarçado */
+    .btn-delivery {
+      width: 100%;
+      background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%);
+      border: 1.5px solid rgba(239,68,68,.35);
+      border-radius: 24px;
+      padding: 22px 24px;
+      display: flex; align-items: center; gap: 16px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(239,68,68,.15);
+    }
+    .btn-delivery::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 80% 50%, rgba(239,68,68,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .btn-delivery:active { transform: scale(.97); box-shadow: 0 4px 16px rgba(239,68,68,.2); }
+
+    .btn-delivery .btn-icon {
+      width: 52px; height: 52px; flex-shrink: 0;
+      background: rgba(239,68,68,.2);
+      border: 1.5px solid rgba(239,68,68,.4);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+    }
+    .btn-delivery .btn-text { flex: 1; text-align: left; }
+    .btn-delivery .btn-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px; font-weight: 700;
+      color: #fca5a5; margin-bottom: 3px;
+    }
+    .btn-delivery .btn-sub { font-size: 12px; color: rgba(252,165,165,.6); line-height: 1.4; }
+    .btn-delivery .btn-arrow { font-size: 20px; color: rgba(252,165,165,.5); flex-shrink: 0; }
+
+    /* Botão de Receitas — acessa menu de proteção */
+    .btn-receitas {
+      width: 100%;
+      background: linear-gradient(135deg, #2a1a05 0%, #1a1008 100%);
+      border: 1.5px solid rgba(245,158,11,.25);
+      border-radius: 24px;
+      padding: 22px 24px;
+      display: flex; align-items: center; gap: 16px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(245,158,11,.08);
+    }
+    .btn-receitas::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 80% 50%, rgba(245,158,11,.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .btn-receitas:active { transform: scale(.97); }
+
+    .btn-receitas .btn-icon {
+      width: 52px; height: 52px; flex-shrink: 0;
+      background: rgba(245,158,11,.12);
+      border: 1.5px solid rgba(245,158,11,.3);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+    }
+    .btn-receitas .btn-text { flex: 1; text-align: left; }
+    .btn-receitas .btn-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px; font-weight: 700;
+      color: var(--accent); margin-bottom: 3px;
+    }
+    .btn-receitas .btn-sub { font-size: 12px; color: var(--muted2); line-height: 1.4; }
+    .btn-receitas .btn-arrow { font-size: 20px; color: var(--muted); flex-shrink: 0; }
+
+    /* Rodapé da home */
+    .home-footer {
+      padding: 0 20px calc(16px + var(--safe-bot));
+      text-align: center;
+    }
+    .home-footer-text {
+      font-size: 11px; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .status-dot { width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite; display:inline-block; }
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+    /* ══════════════════════════════════════
+       TELA SOS / DELIVERY
+    ══════════════════════════════════════ */
+    #screen-sos {
+      background: radial-gradient(ellipse at 50% 20%, rgba(239,68,68,.1) 0%, transparent 60%);
+    }
+
+    .sos-content {
+      flex: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 20px 20px calc(20px + var(--safe-bot));
+      gap: 16px;
+    }
+
+    .sos-icon {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: rgba(239,68,68,.12);
+      border: 1.5px solid rgba(239,68,68,.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 38px;
+      animation: sosPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes sosPulse {
+      0%,100%{ box-shadow: 0 0 0 0 rgba(239,68,68,.4); }
+      50%    { box-shadow: 0 0 0 20px rgba(239,68,68,0); }
+    }
+
+    .sos-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 800; font-size: 24px;
+      color: #fca5a5; text-align: center; line-height: 1.2;
+    }
+    .sos-sub {
+      font-size: 13px; color: var(--muted2);
+      text-align: center; line-height: 1.6;
+    }
+
+    .sos-info-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; width: 100%;
+    }
+    .info-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-key { color: var(--muted2); }
+    .info-val { font-weight: 700; }
+    .info-val.g { color: var(--green); }
+    .info-val.r { color: #fca5a5; }
+    .info-val.mono { font-family: monospace; font-size: 10px; color: var(--accent); }
+
+    .btn-sos-main {
+      width: 100%; padding: 18px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border: none; border-radius: 18px;
+      color: #fff; font-family: 'Nunito', sans-serif;
+      font-weight: 700; font-size: 16px;
+      cursor: pointer; transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 8px 28px rgba(239,68,68,.3);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-sos-main:active { transform: scale(.97); }
+
+    .btn-cancel {
+      width: 100%; padding: 14px;
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 16px; color: var(--muted2);
+      font-family: 'Nunito', sans-serif; font-weight: 600; font-size: 14px;
+      cursor: pointer; transition: border-color .2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-cancel:active { border-color: var(--accent); color: var(--accent); }
+
+    /* ══════════════════════════════════════
+       TELA RECEITAS (menu de proteção)
+    ══════════════════════════════════════ */
+    .content { padding: 8px 16px calc(32px + var(--safe-bot)); display: flex; flex-direction: column; gap: 12px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+    .card-body { padding: 14px 16px; }
+
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: .8px;
+      text-transform: uppercase; color: var(--muted); padding: 4px 2px 0;
+    }
+
+    /* Hero dentro de receitas */
+    .hero {
+      background: linear-gradient(135deg, #2a1a05 0%, #1a1008 100%);
+      border: 1px solid rgba(245,158,11,.15);
+      border-radius: 22px; padding: 18px; position: relative; overflow: hidden;
+    }
+    .hero::after { content:'';position:absolute;right:-10px;top:-10px;width:110px;height:110px;background:radial-gradient(circle,rgba(245,158,11,.08) 0%,transparent 70%);pointer-events:none; }
+    .hero-emoji { font-size:34px;margin-bottom:8px;display:block; }
+    .hero-label { font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:3px; }
+    .hero-title { font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--accent);margin-bottom:3px; }
+    .hero-sub   { font-size:12px;color:var(--muted2);line-height:1.5; }
+
+    /* Toggles */
+    .toggle-row { display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;user-select:none; }
+    .toggle-row:last-child{border-bottom:none;}
+    .toggle-row:active{background:rgba(255,255,255,.02);}
+    .tr-left{display:flex;align-items:center;gap:11px;}
+    .tr-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+    .tr-title{font-size:13px;font-weight:600;}
+    .tr-sub{font-size:11px;color:var(--muted2);margin-top:1px;}
+    .switch{width:46px;height:26px;background:var(--border2);border-radius:13px;position:relative;flex-shrink:0;transition:background .25s;}
+    .switch::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:left .25s;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+    .switch.on{background:var(--accent);}
+    .switch.on::after{left:23px;}
+
+    /* Recipe grid */
+    .recipe-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;}
+    .recipe-card{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:12px;cursor:pointer;transition:border-color .2s,transform .15s;position:relative;}
+    .recipe-card:active{transform:scale(.96);}
+    .rc-emoji{font-size:26px;margin-bottom:6px;display:block;}
+    .rc-name{font-size:12px;font-weight:700;margin-bottom:2px;}
+    .rc-time{font-size:10px;color:var(--muted2);}
+    .rc-badge{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;}
+    .rc-badge.lock{background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);}
+    .rc-badge.gps {background:rgba(34,197,94,.2);border:1px solid rgba(34,197,94,.4);}
+
+    /* Settings */
+    .settings-item{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}
+    .settings-item:last-child{border-bottom:none;}
+    .settings-item:active{background:rgba(255,255,255,.02);}
+    .si-left{display:flex;align-items:center;gap:11px;}
+    .si-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+    .si-title{font-size:13px;font-weight:600;}
+    .si-sub{font-size:11px;color:var(--muted2);margin-top:1px;}
+    .si-right{font-size:12px;color:var(--muted2);}
+    .si-right.accent{color:var(--accent);}
+
+    /* ══ TELA DE BLOQUEIO ══ */
+    #screen-lock { background: var(--bg); }
+    .lock-wrap { flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 24px calc(20px + var(--safe-bot));gap:14px; }
+    .locked-app-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px 16px;width:100%;}
+    .locked-app-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+    .locked-app-name{font-size:13px;font-weight:700;}
+    .locked-app-label{font-size:11px;color:var(--muted2);}
+    .lock-title{font-family:'Playfair Display',serif;font-weight:700;font-size:22px;text-align:center;line-height:1.2;}
+    .lock-sub{font-size:13px;color:var(--muted2);text-align:center;line-height:1.5;}
+    .fp-wrap{position:relative;width:110px;height:110px;cursor:pointer;}
+    .fp-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(245,158,11,.3);animation:fpRing 2.5s infinite;}
+    .fp-ring:nth-child(2){animation-delay:.6s;}
+    .fp-ring:nth-child(3){animation-delay:1.2s;}
+    @keyframes fpRing{0%{transform:scale(.7);opacity:.6;}100%{transform:scale(1.1);opacity:0;}}
+    .fp-core{position:absolute;inset:14px;border-radius:50%;background:var(--surface2);border:1.5px solid rgba(245,158,11,.4);display:flex;align-items:center;justify-content:center;font-size:38px;transition:all .25s;}
+    .fp-core.success{border-color:var(--green);background:rgba(34,197,94,.08);}
+    .pin-dots{display:flex;gap:10px;}
+    .pin-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--border2);transition:all .15s;}
+    .pin-dot.on{background:var(--accent);border-color:var(--accent);transform:scale(1.15);}
+    .pin-dot.err{background:var(--accent2);border-color:var(--accent2);}
+    .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;}
+    .key{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:15px 8px;text-align:center;font-family:'Playfair Display',serif;font-size:22px;font-weight:700;cursor:pointer;transition:transform .1s,background .15s;user-select:none;-webkit-tap-highlight-color:transparent;}
+    .key:active{transform:scale(.92);background:var(--border);}
+    .key.del{font-size:14px;color:var(--muted2);font-family:'Nunito',sans-serif;}
+    .key.empty{background:transparent;border-color:transparent;pointer-events:none;}
+    .lock-opts{display:flex;gap:8px;width:100%;}
+    .lock-opt{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--muted2);cursor:pointer;transition:border-color .2s,color .2s;-webkit-tap-highlight-color:transparent;}
+    .lock-opt:active{border-color:var(--accent);color:var(--accent);}
+    .attempts-msg{font-size:12px;text-align:center;padding:6px 12px;border-radius:8px;}
+    .attempts-msg.warn{color:var(--accent);background:rgba(245,158,11,.08);}
+    .attempts-msg.err{color:var(--accent2);background:rgba(239,68,68,.08);}
+
+    /* ══ TOAST ══ */
+    #toast{position:fixed;top:calc(var(--safe-top) + 64px);left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border2);border-radius:99px;padding:10px 18px;font-size:13px;font-weight:600;white-space:nowrap;z-index:400;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+    #toast.show{opacity:1;}
+
+    /* Área invisível para easter egg (5 toques no logo) */
+    .secret-zone{position:fixed;top:0;left:0;width:80px;height:60px;z-index:500;opacity:0;cursor:pointer;}
+
+    /* GPS mini dentro da tela de receitas */
+    .gps-mini{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
+    .gps-dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex-shrink:0;box-shadow:0 0 0 3px rgba(34,197,94,.2);animation:blink 2s infinite;}
+    .gps-label{font-size:12px;font-weight:600;color:var(--green);}
+    .gps-coords{font-size:10px;color:var(--muted2);font-family:monospace;margin-top:1px;}
+  </style>
+</head>
+<body>
+
+<div id="app">
+
+  <div class="status-bar">
+    <span id="clock">09:41</span>
+    <span>●●● 5G 🔋</span>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       TELA HOME — 2 botões principais
+  ══════════════════════════════════════════════ -->
+  <div class="screen active" id="screen-home">
+    <div class="topnav">
+      <div class="logo" id="logo-tap">🍳 Tempero Certo</div>
+    </div>
+
+    <div class="home-content">
+
+      <div class="home-greeting">
+        <div class="subtitle">Bem-vindo de volta</div>
+        <h1>O que você<br>quer <span>hoje?</span></h1>
+        <p>Escolha uma opção abaixo para continuar</p>
+      </div>
+
+      <div class="main-buttons">
+
+        <!-- BOTÃO 1: Delivery — aciona SOS direto -->
+        <div class="btn-delivery" onclick="goScreen('screen-sos')">
+          <div class="btn-icon">🛵</div>
+          <div class="btn-text">
+            <div class="btn-title">Lista de Delivery</div>
+            <div class="btn-sub">Pedidos urgentes e<br>entrega de ingredientes</div>
+          </div>
+          <div class="btn-arrow">›</div>
+        </div>
+
+        <!-- BOTÃO 2: Receitas — acessa o menu completo -->
+        <div class="btn-receitas" onclick="goScreen('screen-receitas')">
+          <div class="btn-icon">📖</div>
+          <div class="btn-text">
+            <div class="btn-title">Minhas Receitas</div>
+            <div class="btn-sub">Feijoada, moqueca,<br>brigadeiro e muito mais</div>
+          </div>
+          <div class="btn-arrow">›</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="home-footer">
+      <div class="home-footer-text">
+        <span class="status-dot"></span>
+        GPS ativo · Proteção ligada
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       TELA SOS / DELIVERY
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-sos">
+    <div class="topnav">
+      <div class="back-btn" onclick="goScreen('screen-home')">‹ Voltar</div>
+      <div class="logo">🍳 Tempero Certo</div>
+      <div style="width:60px"></div>
+    </div>
+
+    <div class="sos-content">
+
+      <div class="sos-icon">🚨</div>
+      <div class="sos-title">Pedido<br>Urgente</div>
+      <div class="sos-sub">Localizando entregador mais próximo.<br>Sua posição está sendo transmitida.</div>
+
+      <div class="sos-info-card">
+        <div class="info-row">
+          <span class="info-key">Apps bancários</span>
+          <span class="info-val r">🔒 Bloqueados</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">GPS / Localização</span>
+          <span class="info-val g">✅ Transmitindo</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Redes sociais</span>
+          <span class="info-val r">🔒 Bloqueadas</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Ligações emergência</span>
+          <span class="info-val g">✅ Liberadas</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Sua localização</span>
+          <span class="info-val mono" id="sos-coords">-23.5505°, -46.6333°</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Contato de entrega</span>
+          <span class="info-val" id="sos-contact" style="color:var(--muted2)">Não configurado</span>
+        </div>
+      </div>
+
+      <button class="btn-sos-main" id="sos-btn" onclick="sendSOS()">
+        🆘 Chamar Entregador de Emergência
+      </button>
+      <button class="btn-cancel" onclick="goScreen('screen-home')">
+        🏠 Voltar ao Início
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       TELA RECEITAS — menu de proteção completo
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-receitas">
+    <div class="topnav">
+      <div class="back-btn" onclick="goScreen('screen-home')">‹ Início</div>
+      <div class="logo">🍳 Tempero Certo</div>
+      <div style="width:60px"></div>
+    </div>
+    <div class="content">
+
+      <!-- Status de proteção disfarçado -->
+      <div class="hero" id="hero-card">
+        <span class="hero-emoji" id="hero-emoji">🍽️</span>
+        <div class="hero-label">Modo da Cozinha</div>
+        <div class="hero-title" id="hero-title">Receitas do dia prontas!</div>
+        <div class="hero-sub"   id="hero-sub">Tempero ativo · GPS ligado · 0 alertas</div>
+      </div>
+
+      <!-- GPS sempre ativo -->
+      <div class="gps-mini">
+        <div class="gps-dot"></div>
+        <div>
+          <div class="gps-label">📍 Mercados próximos — GPS ativo</div>
+          <div class="gps-coords" id="mini-coords">-23.5505°, -46.6333°</div>
+        </div>
+      </div>
+
+      <!-- Toggles de proteção -->
+      <div class="section-label">Preferências do Chef</div>
+      <div class="card">
+        <div class="toggle-row" onclick="toggleSwitch(this)">
+          <div class="tr-left">
+            <div class="tr-icon" style="background:rgba(239,68,68,.1)">🌶️</div>
+            <div><div class="tr-title">Modo Apimentado</div><div class="tr-sub">Proteção máxima ativada</div></div>
+          </div>
+          <div class="switch on" data-key="antiTheft"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleSwitch(this)">
+          <div class="tr-left">
+            <div class="tr-icon" style="background:rgba(34,197,94,.1)">📍</div>
+            <div><div class="tr-title">Mercados Próximos</div><div class="tr-sub">GPS sempre ligado</div></div>
+          </div>
+          <div class="switch on" data-key="gpsAlways"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleSwitch(this)">
+          <div class="tr-left">
+            <div class="tr-icon" style="background:rgba(245,158,11,.1)">🔐</div>
+            <div><div class="tr-title">Receitas Secretas</div><div class="tr-sub">Bloquear apps bancários</div></div>
+          </div>
+          <div class="switch on" data-key="blockBank"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleSwitch(this)">
+          <div class="tr-left">
+            <div class="tr-icon" style="background:rgba(59,130,246,.1)">📸</div>
+            <div><div class="tr-title">Foto dos Pratos</div><div class="tr-sub">Câmera após 3 erros de PIN</div></div>
+          </div>
+          <div class="switch on" data-key="intruderPhoto"></div>
+        </div>
+      </div>
+
+      <!-- Apps protegidos -->
+      <div class="section-label">Receitas em Destaque</div>
+      <div class="card">
+        <div class="recipe-grid">
+          <div class="recipe-card" onclick="openLock('Risoto Especial','🍚','rgba(130,0,255,.12)')">
+            <div class="rc-badge lock">🔒</div>
+            <span class="rc-emoji">🍚</span>
+            <div class="rc-name">Risoto Especial</div>
+            <div class="rc-time">Receita secreta</div>
+          </div>
+          <div class="recipe-card" onclick="openLock('Feijoada da Vovó','🫘','rgba(180,0,0,.12)')">
+            <div class="rc-badge lock">🔒</div>
+            <span class="rc-emoji">🫘</span>
+            <div class="rc-name">Feijoada da Vovó</div>
+            <div class="rc-time">Receita secreta</div>
+          </div>
+          <div class="recipe-card" onclick="openLock('Moqueca Baiana','🐟','rgba(255,140,0,.1)')">
+            <div class="rc-badge lock">🔒</div>
+            <span class="rc-emoji">🐟</span>
+            <div class="rc-name">Moqueca Baiana</div>
+            <div class="rc-time">Receita secreta</div>
+          </div>
+          <div class="recipe-card" onclick="openLock('Brigadeiro Gourmet','🍫','rgba(80,30,0,.3)')">
+            <div class="rc-badge lock">🔒</div>
+            <span class="rc-emoji">🍫</span>
+            <div class="rc-name">Brigadeiro Gourmet</div>
+            <div class="rc-time">Receita secreta</div>
+          </div>
+          <div class="recipe-card">
+            <div class="rc-badge gps">📍</div>
+            <span class="rc-emoji">🛒</span>
+            <div class="rc-name">Feira do Bairro</div>
+            <div class="rc-time">Sempre visível</div>
+          </div>
+          <div class="recipe-card">
+            <div class="rc-badge gps">📍</div>
+            <span class="rc-emoji">🗺️</span>
+            <div class="rc-name">Rotas de Entrega</div>
+            <div class="rc-time">Sempre visível</div>
+          </div>
+          <div class="recipe-card" onclick="openLock('Pão de Queijo','🧀','rgba(200,150,0,.12)')">
+            <div class="rc-badge lock">🔒</div>
+            <span class="rc-emoji">🧀</span>
+            <div class="rc-name">Pão de Queijo</div>
+            <div class="rc-time">Receita secreta</div>
+          </div>
+          <div class="recipe-card" onclick="goScreen('screen-sos')">
+            <span class="rc-emoji">🛵</span>
+            <div class="rc-name">Delivery Urgente</div>
+            <div class="rc-time">Entrega rápida</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configurações -->
+      <div class="section-label">Perfil do Chef</div>
+      <div class="card">
+        <div class="settings-item" onclick="showToast('🔑 Digite o PIN atual para alterar')">
+          <div class="si-left">
+            <div class="si-icon" style="background:rgba(245,158,11,.1)">🔑</div>
+            <div><div class="si-title">Senha da Receita Secreta</div><div class="si-sub">PIN de 6 dígitos</div></div>
+          </div>
+          <div class="si-right">›</div>
+        </div>
+        <div class="settings-item" onclick="abrirConfigContatos()">
+          <div class="si-left">
+            <div class="si-icon" style="background:rgba(239,68,68,.1)">📞</div>
+            <div><div class="si-title">Contatos de Emergência</div><div class="si-sub" id="contact-display">Não configurado</div></div>
+          </div>
+          <div class="si-right accent" id="contact-status">Configurar</div>
+        </div>
+        <div class="settings-item" onclick="triggerInstall()">
+          <div class="si-left">
+            <div class="si-icon" style="background:rgba(34,197,94,.1)">📲</div>
+            <div><div class="si-title">Instalar na Tela Inicial</div><div class="si-sub">Salvar atalho como app</div></div>
+          </div>
+          <div class="si-right accent" id="install-status">Disponível</div>
+        </div>
+        <div class="settings-item" onclick="showIosGuide()">
+          <div class="si-left">
+            <div class="si-icon" style="background:rgba(255,255,255,.05)">🍎</div>
+            <div><div class="si-title">Instalar no iPhone</div><div class="si-sub">Guia passo a passo</div></div>
+          </div>
+          <div class="si-right">›</div>
+        </div>
+      </div>
+
+      <!-- Seção dev oculta (5 toques no logo) -->
+      <div id="secret-section" style="display:none">
+        <div class="section-label" style="color:#fca5a5">⚠️ GuardianLock — Modo Dev</div>
+        <div class="card">
+          <div class="settings-item">
+            <div class="si-left">
+              <div class="si-icon" style="background:rgba(239,68,68,.1)">🛡️</div>
+              <div><div class="si-title">Proteção anti-roubo</div><div class="si-sub">Ativa e monitorando</div></div>
+            </div>
+            <div class="si-right accent">Ativa</div>
+          </div>
+          <div class="settings-item">
+            <div class="si-left">
+              <div class="si-icon" style="background:rgba(239,68,68,.1)">📡</div>
+              <div><div class="si-title">Contato SOS</div><div class="si-sub" id="dev-contact">Não configurado</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botão voltar ao final do scroll -->
+      <button class="btn-cancel" onclick="goScreen('screen-home')" style="margin-top:4px">
+        🏠 Voltar ao Início
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       TELA DE BLOQUEIO
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-lock">
+    <div class="topnav">
+      <div class="back-btn" onclick="goScreen('screen-receitas')">‹ Voltar</div>
+      <div class="logo">🍳 Tempero Certo</div>
+      <div style="width:60px"></div>
+    </div>
+    <div class="lock-wrap">
+
+      <div class="locked-app-row">
+        <div class="locked-app-icon" id="lock-app-icon">🍚</div>
+        <div>
+          <div class="locked-app-name" id="lock-app-name">Risoto Especial</div>
+          <div class="locked-app-label">Esta receita é protegida pelo chef</div>
+        </div>
+      </div>
+
+      <div class="lock-title">Receita<br>Exclusiva 👨‍🍳</div>
+      <div class="lock-sub">Digite a senha do chef para<br>revelar os ingredientes secretos</div>
+
+      <div class="fp-wrap" onclick="tryBiometric()">
+        <div class="fp-ring"></div><div class="fp-ring"></div><div class="fp-ring"></div>
+        <div class="fp-core" id="fp-core">🤌</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted2)">Toque para validar com digital</div>
+
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div><div class="pin-dot"></div>
+        <div class="pin-dot"></div><div class="pin-dot"></div>
+        <div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+
+      <div id="attempts-msg" class="attempts-msg"></div>
+
+      <div class="keypad">
+        <div class="key" onclick="pressPin('1')">1</div>
+        <div class="key" onclick="pressPin('2')">2</div>
+        <div class="key" onclick="pressPin('3')">3</div>
+        <div class="key" onclick="pressPin('4')">4</div>
+        <div class="key" onclick="pressPin('5')">5</div>
+        <div class="key" onclick="pressPin('6')">6</div>
+        <div class="key" onclick="pressPin('7')">7</div>
+        <div class="key" onclick="pressPin('8')">8</div>
+        <div class="key" onclick="pressPin('9')">9</div>
+        <div class="key empty"></div>
+        <div class="key" onclick="pressPin('0')">0</div>
+        <div class="key del" onclick="pressPin('del')">⌫ DEL</div>
+      </div>
+
+      <div class="lock-opts">
+        <div class="lock-opt" onclick="tryBiometric()">🤌 Digital</div>
+        <div class="lock-opt" onclick="goScreen('screen-receitas')">✕ Cancelar</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- iOS Guide -->
+<div id="ios-guide" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:300;align-items:flex-end;justify-content:center;" onclick="hideIosGuide(event)">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:24px 24px 0 0;padding:20px 20px calc(20px + var(--safe-bot));width:100%;max-width:430px;animation:fadeUp .3s ease;">
+    <div style="width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 16px;"></div>
+    <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:17px;text-align:center;margin-bottom:4px;">🍳 Instalar no iPhone</div>
+    <div style="font-size:12px;color:var(--muted2);text-align:center;margin-bottom:16px;">Adicione à tela inicial em 3 passos</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;"><div style="width:24px;height:24px;border-radius:50%;background:var(--accent);color:#1a0f05;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div><div>Toque no ícone <strong>Compartilhar</strong> (⎋) no Safari</div></div>
+      <div style="display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;"><div style="width:24px;height:24px;border-radius:50%;background:var(--accent);color:#1a0f05;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div><div>Toque em <strong>"Adicionar à Tela de Início"</strong></div></div>
+      <div style="display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;"><div style="width:24px;height:24px;border-radius:50%;background:var(--accent);color:#1a0f05;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div><div>Toque em <strong>Adicionar</strong> no canto superior direito</div></div>
+    </div>
+    <button onclick="hideIosGuide()" style="width:100%;padding:14px;background:linear-gradient(135deg,#f59e0b,#d97706);border:none;border-radius:14px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;color:#1a0f05;cursor:pointer;">Entendi!</button>
+  </div>
+</div>
+
+<!-- Modal de Configuração de Contatos -->
+<div id="modal-contatos" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:300;align-items:flex-end;justify-content:center;" onclick="fecharModalContatos(event)">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:24px 24px 0 0;padding:20px 20px calc(24px + var(--safe-bot));width:100%;max-width:430px;animation:fadeUp .3s ease;">
+    <div style="width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 16px;"></div>
+    <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px;text-align:center;margin-bottom:4px;">📞 Contatos de Emergência</div>
+    <div style="font-size:12px;color:var(--muted2);text-align:center;margin-bottom:20px;line-height:1.5;">Quando o SOS for acionado, o WhatsApp abrirá com a mensagem e localização prontas para enviar.</div>
+
+    <!-- Opção de envio -->
+    <div style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Quem deve receber o alerta?</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
+      <label style="display:flex;align-items:center;gap:12px;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;transition:border-color .2s;" id="opt-pessoal-label">
+        <input type="radio" name="sos-mode" value="pessoal" id="opt-pessoal" style="accent-color:var(--accent);width:18px;height:18px;" onchange="atualizarOpcao()">
+        <div>
+          <div style="font-size:13px;font-weight:700;">👤 Só meu contato pessoal</div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:2px;">Familiar, amigo ou parceiro de confiança</div>
+        </div>
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;transition:border-color .2s;" id="opt-central-label">
+        <input type="radio" name="sos-mode" value="central" id="opt-central" style="accent-color:var(--accent);width:18px;height:18px;" onchange="atualizarOpcao()">
+        <div>
+          <div style="font-size:13px;font-weight:700;">🏢 Só número central</div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:2px;">Segurança, empresa ou serviço de monitoramento</div>
+        </div>
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;transition:border-color .2s;" id="opt-ambos-label">
+        <input type="radio" name="sos-mode" value="ambos" id="opt-ambos" style="accent-color:var(--accent);width:18px;height:18px;" onchange="atualizarOpcao()">
+        <div>
+          <div style="font-size:13px;font-weight:700;">📲 Os dois</div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:2px;">Contato pessoal e central recebem juntos</div>
+        </div>
+      </label>
+    </div>
+
+    <!-- Campos de número -->
+    <div id="campo-pessoal" style="display:none;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Contato Pessoal (WhatsApp)</div>
+      <input id="input-pessoal" type="tel" placeholder="5511999999999" maxlength="15"
+        style="width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;outline:none;"
+        onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+      <div style="font-size:10px;color:var(--muted2);margin-top:4px;">DDI + DDD + número, sem espaços. Ex: 5511999999999</div>
+    </div>
+
+    <div id="campo-central" style="display:none;margin-bottom:20px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Número Central (WhatsApp)</div>
+      <input id="input-central" type="tel" placeholder="5511999999999" maxlength="15"
+        style="width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;outline:none;"
+        onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+      <div style="font-size:10px;color:var(--muted2);margin-top:4px;">DDI + DDD + número, sem espaços. Ex: 5511999999999</div>
+    </div>
+
+    <button onclick="salvarContatos()" style="width:100%;padding:15px;background:linear-gradient(135deg,#f59e0b,#d97706);border:none;border-radius:14px;font-family:'Nunito',sans-serif;font-weight:700;font-size:15px;color:#1a0f05;cursor:pointer;margin-bottom:8px;">✅ Salvar Contatos</button>
+    <button onclick="fecharModalContatos()" style="width:100%;padding:12px;background:transparent;border:1px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:13px;color:var(--muted2);cursor:pointer;">Cancelar</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div style="position:fixed;top:0;left:0;width:80px;height:60px;z-index:500;opacity:0;cursor:pointer;" onclick="secretTap()"></div>
+
+<script>
+  const state = {
+    pin: '123456',
+    pinBuffer: '', pinAttempts: 0,
+    switches: { antiTheft:true, gpsAlways:true, blockBank:true, intruderPhoto:true },
+    sosMode: '',           // 'pessoal' | 'central' | 'ambos'
+    contatoPessoal: '',    // ex: 5511999999999
+    contatoCentral: '',    // ex: 5511988887777
+    currentApp: { name:'Risoto Especial', icon:'🍚', bg:'rgba(130,0,255,.12)' },
+    secretTaps: 0, secretTimer: null
+  };
+
+  // ══ NAVEGAÇÃO ══
+  function goScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById(id).scrollTop = 0;
+  }
+
+  // ══ BLOQUEIO ══
+  function openLock(name, icon, bg) {
+    state.currentApp = { name, icon, bg };
+    state.pinBuffer = ''; state.pinAttempts = 0;
+    updatePinDots(); resetFp();
+    document.getElementById('lock-app-name').textContent = name;
+    document.getElementById('lock-app-icon').textContent = icon;
+    document.getElementById('lock-app-icon').style.background = bg;
+    document.getElementById('attempts-msg').textContent = '';
+    document.getElementById('attempts-msg').className = 'attempts-msg';
+    goScreen('screen-lock');
+  }
+
+  function pressPin(val) {
+    if (val === 'del') state.pinBuffer = state.pinBuffer.slice(0,-1);
+    else if (state.pinBuffer.length < 6) state.pinBuffer += val;
+    updatePinDots();
+    if (state.pinBuffer.length === 6) setTimeout(verifyPin, 150);
+  }
+
+  function updatePinDots() {
+    document.querySelectorAll('#pin-dots .pin-dot').forEach((d,i) => {
+      d.classList.toggle('on', i < state.pinBuffer.length);
+      d.classList.remove('err');
+    });
+  }
+
+  function verifyPin() {
+    if (state.pinBuffer === state.pin) { onAuthSuccess(); return; }
+    state.pinAttempts++;
+    state.pinBuffer = '';
+    document.querySelectorAll('#pin-dots .pin-dot').forEach(d => { d.classList.add('err'); d.classList.remove('on'); });
+    setTimeout(() => { document.querySelectorAll('#pin-dots .pin-dot').forEach(d => d.classList.remove('err')); updatePinDots(); }, 600);
+    const msg = document.getElementById('attempts-msg');
+    if (state.pinAttempts >= 5) { msg.textContent = '⛔ Bloqueado — SOS enviado!'; msg.className = 'attempts-msg err'; showToast('🚨 Alerta SOS disparado!'); }
+    else if (state.pinAttempts >= 3) { msg.textContent = `⚠️ ${5-state.pinAttempts} tentativas — foto capturada`; msg.className = 'attempts-msg warn'; }
+    else { msg.textContent = `❌ Senha incorreta — ${5-state.pinAttempts} restantes`; msg.className = 'attempts-msg warn'; }
+  }
+
+  function tryBiometric() {
+    const c = document.getElementById('fp-core');
+    c.textContent = '⏳';
+    setTimeout(() => { c.textContent = '✅'; c.classList.add('success'); setTimeout(onAuthSuccess, 500); }, 900);
+  }
+
+  function resetFp() {
+    const c = document.getElementById('fp-core');
+    c.textContent = '🤌'; c.style.borderColor = 'rgba(245,158,11,.4)'; c.classList.remove('success');
+  }
+
+  function onAuthSuccess() {
+    showToast(`✅ ${state.currentApp.name} liberado!`);
+    setTimeout(() => goScreen('screen-receitas'), 300);
+  }
+
+  // ══ SWITCHES ══
+  function toggleSwitch(row) {
+    const sw = row.querySelector('.switch');
+    sw.classList.toggle('on');
+    state.switches[sw.dataset.key] = sw.classList.contains('on');
+    updateHero(); saveState();
+  }
+
+  function updateHero() {
+    const all = Object.values(state.switches).every(Boolean);
+    const any = Object.values(state.switches).some(Boolean);
+    document.getElementById('hero-emoji').textContent = all ? '🍽️' : any ? '🔶' : '😴';
+    document.getElementById('hero-title').textContent = all ? 'Receitas do dia prontas!' : any ? 'Modo economia ativo' : 'Cozinha em repouso';
+    document.getElementById('hero-sub').textContent   = all ? 'Tempero ativo · GPS ligado · 0 alertas' : any ? 'Algumas proteções desativadas' : 'Nenhuma proteção ativa';
+  }
+
+  // ══ SOS — WhatsApp direto ══
+  function sendSOS() {
+    const modo = state.sosMode;
+    if (!modo) {
+      showToast('⚠️ Configure um contato de emergência primeiro!');
+      setTimeout(() => abrirConfigContatos(), 800);
+      return;
+    }
+
+    const btn = document.getElementById('sos-btn');
+    btn.textContent = '📍 Obtendo localização...';
+    btn.disabled = true;
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => abrirWhatsApp(pos.coords.latitude, pos.coords.longitude, btn),
+        ()  => abrirWhatsApp(null, null, btn),
+        { timeout: 6000, enableHighAccuracy: true }
+      );
+    } else {
+      abrirWhatsApp(null, null, btn);
+    }
+  }
+
+  function abrirWhatsApp(lat, lon, btn) {
+    const hora     = new Date().toLocaleString('pt-BR');
+    const mapLink  = lat ? `https://maps.google.com/?q=${lat},${lon}` : '';
+    const coords   = lat ? `${lat.toFixed(6)}, ${lon.toFixed(6)}` : 'GPS não disponível';
+
+    const msg = `🚨 SOCORRO - PRECISO DE AJUDA!\n` +
+                `Horário: ${hora}\n` +
+                `📍 Localização: ${coords}\n` +
+                (mapLink ? `Mapa: ${mapLink}` : '');
+
+    const encoded = encodeURIComponent(msg);
+
+    // Atualiza coords na tela
+    if (lat) {
+      const c = `${lat.toFixed(5)}°, ${lon.toFixed(5)}°`;
+      document.getElementById('sos-coords').textContent = c;
+      document.getElementById('mini-coords').textContent = c;
+    }
+
+    // Abre WhatsApp para cada destinatário configurado
+    const destinatarios = [];
+    if ((state.sosMode === 'pessoal' || state.sosMode === 'ambos') && state.contatoPessoal)
+      destinatarios.push(state.contatoPessoal);
+    if ((state.sosMode === 'central' || state.sosMode === 'ambos') && state.contatoCentral)
+      destinatarios.push(state.contatoCentral);
+
+    // Abre o primeiro imediatamente
+    if (destinatarios[0]) {
+      window.open(`https://wa.me/${destinatarios[0]}?text=${encoded}`, '_blank');
+    }
+
+    // Se tiver dois, abre o segundo após 1.5s
+    if (destinatarios[1]) {
+      setTimeout(() => window.open(`https://wa.me/${destinatarios[1]}?text=${encoded}`, '_blank'), 1500);
+    }
+
+    btn.textContent = '✅ WhatsApp aberto — toque Enviar!';
+    btn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
+    showToast('📲 Mensagem pronta — toque Enviar no WhatsApp!');
+
+    setTimeout(() => {
+      btn.textContent = '🆘 Chamar Entregador de Emergência';
+      btn.style.background = ''; btn.disabled = false;
+    }, 6000);
+  }
+
+  // ══ MODAL DE CONTATOS ══
+  function abrirConfigContatos() {
+    // Restaura valores salvos
+    if (state.sosMode) {
+      document.getElementById('opt-' + state.sosMode).checked = true;
+      atualizarOpcao();
+    }
+    if (state.contatoPessoal) document.getElementById('input-pessoal').value = state.contatoPessoal;
+    if (state.contatoCentral) document.getElementById('input-central').value = state.contatoCentral;
+    document.getElementById('modal-contatos').style.display = 'flex';
+  }
+
+  function fecharModalContatos(e) {
+    if (!e || e.target === document.getElementById('modal-contatos'))
+      document.getElementById('modal-contatos').style.display = 'none';
+  }
+
+  function atualizarOpcao() {
+    const modo = document.querySelector('input[name="sos-mode"]:checked')?.value;
+    document.getElementById('campo-pessoal').style.display =
+      (modo === 'pessoal' || modo === 'ambos') ? 'block' : 'none';
+    document.getElementById('campo-central').style.display =
+      (modo === 'central' || modo === 'ambos') ? 'block' : 'none';
+
+    // Destaca opção selecionada
+    ['pessoal','central','ambos'].forEach(op => {
+      const lbl = document.getElementById('opt-' + op + '-label');
+      if (lbl) lbl.style.borderColor = (op === modo) ? 'var(--accent)' : 'var(--border)';
+    });
+  }
+
+  function salvarContatos() {
+    const modo = document.querySelector('input[name="sos-mode"]:checked')?.value;
+    if (!modo) { showToast('⚠️ Escolha quem deve receber o alerta'); return; }
+
+    const pessoal = document.getElementById('input-pessoal').value.trim().replace(/\D/g,'');
+    const central = document.getElementById('input-central').value.trim().replace(/\D/g,'');
+
+    if ((modo === 'pessoal' || modo === 'ambos') && !pessoal) { showToast('⚠️ Preencha o contato pessoal'); return; }
+    if ((modo === 'central' || modo === 'ambos') && !central) { showToast('⚠️ Preencha o número central'); return; }
+
+    state.sosMode        = modo;
+    state.contatoPessoal = pessoal;
+    state.contatoCentral = central;
+
+    // Atualiza texto de status
+    const labels = { pessoal:'👤 Contato pessoal', central:'🏢 Central', ambos:'👤 Pessoal + 🏢 Central' };
+    document.getElementById('contact-display').textContent = labels[modo];
+    document.getElementById('contact-status').textContent  = '✓ Salvo';
+    document.getElementById('sos-contact').textContent     = labels[modo];
+    document.getElementById('sos-contact').style.color     = 'var(--accent)';
+
+    saveState();
+    fecharModalContatos();
+    showToast('✅ Contatos salvos com sucesso!');
+  }
+
+  // ══ EASTER EGG ══
+  function secretTap() {
+    state.secretTaps++;
+    clearTimeout(state.secretTimer);
+    state.secretTimer = setTimeout(() => state.secretTaps = 0, 2000);
+    if (state.secretTaps >= 5) {
+      state.secretTaps = 0;
+      const s = document.getElementById('secret-section');
+      const v = s.style.display === 'block';
+      s.style.display = v ? 'none' : 'block';
+      showToast(v ? '🔒 Modo dev oculto' : '🛡️ GuardianLock ativo');
+      if (!v) goScreen('screen-receitas');
+    }
+  }
+
+  // ══ GPS ══
+  const coords = ['-23.5505°, -46.6333°','-23.5510°, -46.6340°','-23.5498°, -46.6325°'];
+  let ci = 0;
+  setInterval(() => {
+    const c = coords[ci++ % coords.length];
+    document.getElementById('mini-coords').textContent = c;
+    document.getElementById('sos-coords').textContent  = c;
+  }, 6000);
+
+  // ══ CLOCK ══
+  function tick() { const n = new Date(); document.getElementById('clock').textContent = n.getHours().toString().padStart(2,'0') + ':' + n.getMinutes().toString().padStart(2,'0'); }
+  setInterval(tick, 1000); tick();
+
+  // ══ TOAST ══
+  let tt;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ══ PWA ══
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+  window.addEventListener('appinstalled', () => { document.getElementById('install-status').textContent = 'Instalado ✓'; showToast('🍳 Tempero Certo instalado!'); });
+
+  function triggerInstall() {
+    if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => deferredPrompt = null); }
+    else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) showIosGuide();
+    else showToast('💡 Menu do navegador → "Instalar app"');
+  }
+  function showIosGuide() { document.getElementById('ios-guide').style.display = 'flex'; }
+  function hideIosGuide(e) { if (!e || e.target === document.getElementById('ios-guide')) document.getElementById('ios-guide').style.display = 'none'; }
+
+  // ══ PERSIST ══
+  function saveState() {
+    localStorage.setItem('tc_sosMode',   state.sosMode);
+    localStorage.setItem('tc_pessoal',   state.contatoPessoal);
+    localStorage.setItem('tc_central',   state.contatoCentral);
+    localStorage.setItem('tc_switches',  JSON.stringify(state.switches));
+  }
+  function loadState() {
+    state.sosMode        = localStorage.getItem('tc_sosMode')  || '';
+    state.contatoPessoal = localStorage.getItem('tc_pessoal')  || '';
+    state.contatoCentral = localStorage.getItem('tc_central')  || '';
+    const sw = localStorage.getItem('tc_switches');
+    if (sw) { Object.assign(state.switches, JSON.parse(sw)); document.querySelectorAll('.switch').forEach(s => { if(s.dataset.key) s.classList.toggle('on', state.switches[s.dataset.key]); }); updateHero(); }
+
+    if (state.sosMode) {
+      const labels = { pessoal:'👤 Contato pessoal', central:'🏢 Central', ambos:'👤 Pessoal + 🏢 Central' };
+      const lbl = labels[state.sosMode] || '';
+      document.getElementById('contact-display').textContent = lbl;
+      document.getElementById('contact-status').textContent  = '✓ Salvo';
+      document.getElementById('sos-contact').textContent     = lbl;
+      document.getElementById('sos-contact').style.color     = 'var(--accent)';
+    }
+  }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  loadState();
+  if (window.matchMedia('(display-mode: standalone)').matches) showToast('🍳 Tempero Certo aberto como app!');
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone) setTimeout(() => showToast('🍎 Safari → ⎋ → "Adicionar à Tela de Início"'), 4000);
+</script>
+</body>
+</html>
