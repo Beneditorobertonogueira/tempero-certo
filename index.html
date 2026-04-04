@@ -479,39 +479,67 @@
     <div class="sos-content">
 
       <div class="sos-icon">🚨</div>
-      <div class="sos-title">Pedido<br>Urgente</div>
-      <div class="sos-sub">Localizando entregador mais próximo.<br>Sua posição está sendo transmitida.</div>
+      <div class="sos-title">Emergência</div>
+      <div class="sos-sub">Escolha a ação mais urgente primeiro.</div>
 
-      <div class="sos-info-card">
-        <div class="info-row">
-          <span class="info-key">Apps bancários</span>
-          <span class="info-val r">🔒 Bloqueados</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">GPS / Localização</span>
-          <span class="info-val g">✅ Transmitindo</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Redes sociais</span>
-          <span class="info-val r">🔒 Bloqueadas</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Ligações emergência</span>
-          <span class="info-val g">✅ Liberadas</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Sua localização</span>
-          <span class="info-val mono" id="sos-coords">-23.5505°, -46.6333°</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Contato de entrega</span>
-          <span class="info-val" id="sos-contact" style="color:var(--muted2)">Não configurado</span>
+      <!-- LIGAÇÕES — bloco principal -->
+      <div style="width:100%">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted2);text-align:center;margin-bottom:10px;">⬇ Ligar agora — sem nenhum toque extra</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+
+          <a href="tel:190" style="text-decoration:none">
+            <div style="background:linear-gradient(135deg,#7f1d1d,#450a0a);border:1.5px solid rgba(239,68,68,.5);border-radius:18px;padding:16px 8px;text-align:center;box-shadow:0 6px 20px rgba(239,68,68,.2);">
+              <div style="font-size:28px;margin-bottom:6px;">🚔</div>
+              <div style="font-size:20px;font-weight:800;font-family:'Playfair Display',serif;color:#fca5a5;">190</div>
+              <div style="font-size:11px;color:rgba(252,165,165,.7);margin-top:2px;">Polícia Militar</div>
+            </div>
+          </a>
+
+          <a href="tel:192" style="text-decoration:none">
+            <div style="background:linear-gradient(135deg,#7f1d1d,#450a0a);border:1.5px solid rgba(239,68,68,.5);border-radius:18px;padding:16px 8px;text-align:center;box-shadow:0 6px 20px rgba(239,68,68,.2);">
+              <div style="font-size:28px;margin-bottom:6px;">🚑</div>
+              <div style="font-size:20px;font-weight:800;font-family:'Playfair Display',serif;color:#fca5a5;">192</div>
+              <div style="font-size:11px;color:rgba(252,165,165,.7);margin-top:2px;">SAMU</div>
+            </div>
+          </a>
+
+          <a href="tel:193" style="text-decoration:none">
+            <div style="background:linear-gradient(135deg,#451a03,#2a1005);border:1.5px solid rgba(245,158,11,.35);border-radius:18px;padding:16px 8px;text-align:center;box-shadow:0 6px 20px rgba(245,158,11,.1);">
+              <div style="font-size:28px;margin-bottom:6px;">🚒</div>
+              <div style="font-size:20px;font-weight:800;font-family:'Playfair Display',serif;color:var(--accent);">193</div>
+              <div style="font-size:11px;color:var(--muted2);margin-top:2px;">Bombeiros</div>
+            </div>
+          </a>
+
+          <a href="tel:180" style="text-decoration:none">
+            <div style="background:linear-gradient(135deg,#451a03,#2a1005);border:1.5px solid rgba(245,158,11,.35);border-radius:18px;padding:16px 8px;text-align:center;box-shadow:0 6px 20px rgba(245,158,11,.1);">
+              <div style="font-size:28px;margin-bottom:6px;">📞</div>
+              <div style="font-size:20px;font-weight:800;font-family:'Playfair Display',serif;color:var(--accent);">180</div>
+              <div style="font-size:11px;color:var(--muted2);margin-top:2px;">Disk Denúncia</div>
+            </div>
+          </a>
+
         </div>
       </div>
 
-      <button class="btn-sos-main" id="sos-btn" onclick="sendSOS()">
-        🆘 Chamar Entregador de Emergência
-      </button>
+      <!-- DIVISOR -->
+      <div style="width:100%;display:flex;align-items:center;gap:10px;">
+        <div style="flex:1;height:1px;background:var(--border);"></div>
+        <div style="font-size:11px;color:var(--muted);white-space:nowrap;">e também</div>
+        <div style="flex:1;height:1px;background:var(--border);"></div>
+      </div>
+
+      <!-- WHATSAPP — secundário -->
+      <div style="width:100%">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted2);text-align:center;margin-bottom:10px;">Enviar localização ao seu contato</div>
+        <button class="btn-sos-main" id="sos-btn" onclick="sendSOS()" style="font-size:14px;">
+          📲 Enviar localização no WhatsApp
+        </button>
+        <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:6px;">
+          Abre o WhatsApp com a mensagem e GPS prontos — 1 toque para enviar
+        </div>
+      </div>
+
       <button class="btn-cancel" onclick="goScreen('screen-home')">
         🏠 Voltar ao Início
       </button>
